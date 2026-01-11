@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* PWA and touch-optimized base styles */
+@layer base {
+  html {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply text-base leading-relaxed;
+    /* Prevent horizontal scrolling */
+    overflow-x: hidden;
+  }
+
+  /* Touch-friendly button styling */
+  button,
+  input[type="button"],
+  input[type="submit"],
+  .btn {
+    @apply min-h-11 px-4 py-2 text-base;
+    /* Minimum 44px touch target */
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+  }
+
+  /* Touch-friendly form inputs */
+  input,
+  textarea,
+  select {
+    @apply min-h-11 text-base;
+    /* Prevent zoom on iOS */
+    font-size: 16px !important;
+  }
+}
+
+@layer components {
+  /* Primary action buttons */
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 px-6 rounded-lg transition-colors;
+  }
+
+  /* Secondary buttons */
+  .btn-secondary {
+    @apply bg-gray-200 hover:bg-gray-300 text-gray-900 font-medium py-3 px-6 rounded-lg transition-colors;
+  }
+
+  /* Danger buttons */
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-6 rounded-lg transition-colors;
+  }
+
+  /* Card component */
+  .card {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6;
+  }
+
+  /* Form input styling */
+  .form-input {
+    @apply block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500;
+  }
+
+  /* Form label */
+  .form-label {
+    @apply block text-sm font-medium text-gray-700 mb-1;
+  }
+}
+
+@layer utilities {
+  /* Safe area padding for notched devices */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .safe-left {
+    padding-left: env(safe-area-inset-left);
+  }
+
+  .safe-right {
+    padding-right: env(safe-area-inset-right);
+  }
+}

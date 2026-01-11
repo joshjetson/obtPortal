@@ -1,0 +1,63 @@
+# ====================
+# Grails / Gradle
+# ====================
+.gradle/
+build/
+target/
+out/
+*.class
+*.jar
+*.war
+*.log
+GORM-*.log
+
+# ====================
+# Node / npm / Tailwind
+# ====================
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# ====================
+# IDE - IntelliJ
+# ====================
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# ====================
+# IDE - Eclipse
+# ====================
+.project
+.settings/
+.classpath
+.factorypath
+
+# ====================
+# IDE - VS Code
+# ====================
+.vscode/
+
+# ====================
+# OS
+# ====================
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ====================
+# Environment
+# ====================
+.env
+.env.local
+.env.*.local
+*.env
+
+# ====================
+# Runtime
+# ====================
+*.pid
+*.seed
+*.pid.lock
