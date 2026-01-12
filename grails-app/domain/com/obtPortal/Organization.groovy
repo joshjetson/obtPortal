@@ -10,7 +10,10 @@ class Organization {
     Date dateCreated
     Date lastUpdated
 
-    static hasMany = [projects: Project]
+    static hasMany = [
+        projects: Project,
+        fieldPartnerReps: User
+    ]
 
     static constraints = {
         name nullable: false, blank: false, unique: true, maxSize: 255
@@ -18,6 +21,7 @@ class Organization {
 
     static mapping = {
         projects cascade: 'all-delete-orphan'
+        fieldPartnerReps joinTable: [name: 'organization_field_partner_rep', key: 'organization_id', column: 'user_id']
     }
 
     String toString() {

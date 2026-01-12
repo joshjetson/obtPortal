@@ -108,7 +108,12 @@ class UniversalController {
             'list'       : { parts -> universalDataService.list(resolveDomain(parts[1])) },
             'get'        : { parts -> universalDataService.getById(resolveDomain(parts[1]), params.long(parts[2] ?: 'id')) },
             'count'      : { parts -> universalDataService.count(resolveDomain(parts[1])) },
-            'currentUser': { parts -> springSecurityService.currentUser },
+            // Reload user from DB to ensure lazy collections can be loaded
+            // springSecurityService.currentUser returns a potentially detached instance
+            'currentUser': { parts ->
+                def u = springSecurityService.currentUser
+                u ? User.get(u.id) : null
+            },
             'service'    : { parts -> invokeServiceMethod(parts) }
         ]
     }

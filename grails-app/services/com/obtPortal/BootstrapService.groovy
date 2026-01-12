@@ -25,24 +25,45 @@ class BootstrapService {
             User admin = new User(
                 username: 'admin',
                 password: passwordEncoder.encode('admin123'),
+                name: 'System Administrator',
+                email: 'admin@fcbh.org',
+                contactNumber: '+1-555-0100',
                 enabled: true
             ).save(failOnError: true)
             UserRole.create(admin, Role.findByAuthority('ROLE_ADMIN'))
             UserRole.create(admin, Role.findByAuthority('ROLE_USER'))
 
-            // PSS user
+            // PSS user 1
             User pss = new User(
                 username: 'pss',
                 password: passwordEncoder.encode('pss123'),
+                name: 'David Chen',
+                email: 'david.chen@fcbh.org',
+                contactNumber: '+1-555-0200',
                 enabled: true
             ).save(failOnError: true)
             UserRole.create(pss, Role.findByAuthority('ROLE_USER'))
             UserRole.create(pss, Role.findByAuthority('ROLE_PSS'))
 
+            // PSS user 2
+            User pss2 = new User(
+                username: 'emily',
+                password: passwordEncoder.encode('emily123'),
+                name: 'Emily Rodriguez',
+                email: 'emily.rodriguez@fcbh.org',
+                contactNumber: '+1-555-0201',
+                enabled: true
+            ).save(failOnError: true)
+            UserRole.create(pss2, Role.findByAuthority('ROLE_USER'))
+            UserRole.create(pss2, Role.findByAuthority('ROLE_PSS'))
+
             // FPR user 1 - Maria (Africa projects)
             User fpr = new User(
                 username: 'fpr',
                 password: passwordEncoder.encode('fpr123'),
+                name: 'Maria Okonkwo',
+                email: 'maria.okonkwo@bibletp.org',
+                contactNumber: '+234-801-555-0001',
                 enabled: true
             ).save(failOnError: true)
             UserRole.create(fpr, Role.findByAuthority('ROLE_USER'))
@@ -52,6 +73,9 @@ class BootstrapService {
             User fpr2 = new User(
                 username: 'john',
                 password: passwordEncoder.encode('john123'),
+                name: 'John Tanaka',
+                email: 'john.tanaka@apbs.org',
+                contactNumber: '+81-90-5555-0002',
                 enabled: true
             ).save(failOnError: true)
             UserRole.create(fpr2, Role.findByAuthority('ROLE_USER'))
@@ -61,45 +85,70 @@ class BootstrapService {
             User fpr3 = new User(
                 username: 'sarah',
                 password: passwordEncoder.encode('sarah123'),
+                name: 'Sarah Gutierrez',
+                email: 'sarah.gutierrez@lasu.org',
+                contactNumber: '+51-999-555-0003',
                 enabled: true
             ).save(failOnError: true)
             UserRole.create(fpr3, Role.findByAuthority('ROLE_USER'))
             UserRole.create(fpr3, Role.findByAuthority('ROLE_FPR'))
 
             println "Created admin user: admin/admin123"
-            println "Created PSS user: pss/pss123"
+            println "Created PSS users: pss/pss123, emily/emily123"
             println "Created FPR users: fpr/fpr123, john/john123, sarah/sarah123"
         }
     }
 
     def createDevelopmentData() {
-        if (!Organization.count()) {
+        if (!GeographicalRegion.count()) {
+            // Create geographical regions
+            GeographicalRegion africa = new GeographicalRegion(name: 'Africa').save(failOnError: true)
+            GeographicalRegion asia = new GeographicalRegion(name: 'Asia Pacific').save(failOnError: true)
+            GeographicalRegion americas = new GeographicalRegion(name: 'Americas').save(failOnError: true)
+            GeographicalRegion europe = new GeographicalRegion(name: 'Europe').save(failOnError: true)
+            GeographicalRegion middleEast = new GeographicalRegion(name: 'Middle East').save(failOnError: true)
+
+            println "Created 5 geographical regions"
+
+            // Get users
             User fpr = User.findByUsername('fpr')
             User john = User.findByUsername('john')
             User sarah = User.findByUsername('sarah')
+            User pss = User.findByUsername('pss')
+            User emily = User.findByUsername('emily')
 
             // Create organizations
             Organization org1 = new Organization(
                 name: 'Bible Translation Partners'
             ).save(failOnError: true)
+            org1.addToFieldPartnerReps(fpr)
+            org1.save(failOnError: true)
 
             Organization org2 = new Organization(
                 name: 'Global Scripture Access'
             ).save(failOnError: true)
+            org2.addToFieldPartnerReps(fpr)
+            org2.save(failOnError: true)
 
             Organization org3 = new Organization(
                 name: 'Asia Pacific Bible Society'
             ).save(failOnError: true)
+            org3.addToFieldPartnerReps(john)
+            org3.save(failOnError: true)
 
             Organization org4 = new Organization(
                 name: 'Latin America Scripture Union'
             ).save(failOnError: true)
+            org4.addToFieldPartnerReps(sarah)
+            org4.save(failOnError: true)
 
             // Create projects
             Date now = new Date()
             Calendar cal = Calendar.getInstance()
 
-            // Project 1 - Year 1 started 6 months ago
+            // =========================================
+            // Project 1 - Swahili Audio Bible (Africa, Maria)
+            // =========================================
             cal.setTime(now)
             cal.add(Calendar.MONTH, -6)
             Date project1Start = cal.getTime()
@@ -107,9 +156,16 @@ class BootstrapService {
             Project project1 = new Project(
                 title: 'Swahili Audio Bible Translation',
                 organization: org1,
-                fieldPartnerRep: fpr,
-                startDate: project1Start
+                geographicalRegion: africa,
+                startDate: project1Start,
+                scope: 'Complete audio recording of the New Testament in Swahili, targeting rural communities with limited literacy.',
+                currency: 'USD',
+                mouExchangeRate: 1.00,
+                status: ProjectStatus.ACTIVE
             ).save(failOnError: true)
+            UserProject.create(fpr, project1, true)
+            project1.addToProjectSupportSpecialists(pss)
+            project1.save(failOnError: true)
 
             // Project 1 - Year 1
             cal.setTime(project1Start)
@@ -126,7 +182,9 @@ class BootstrapService {
                 totalFunding: 1690.00
             ).save(failOnError: true)
 
-            // Project 2 - started 18 months ago (has 2 years)
+            // =========================================
+            // Project 2 - Hausa New Testament (Africa, Maria)
+            // =========================================
             cal.setTime(now)
             cal.add(Calendar.MONTH, -18)
             Date project2Start = cal.getTime()
@@ -134,9 +192,17 @@ class BootstrapService {
             Project project2 = new Project(
                 title: 'Hausa New Testament Recording',
                 organization: org2,
-                fieldPartnerRep: fpr,
-                startDate: project2Start
+                geographicalRegion: africa,
+                startDate: project2Start,
+                scope: 'Professional studio recording of the entire New Testament in Hausa dialect for distribution in Northern Nigeria.',
+                currency: 'NGN',
+                mouExchangeRate: 1550.00,
+                status: ProjectStatus.ACTIVE
             ).save(failOnError: true)
+            UserProject.create(fpr, project2, true)
+            project2.addToProjectSupportSpecialists(pss)
+            project2.addToProjectSupportSpecialists(emily)
+            project2.save(failOnError: true)
 
             // Project 2 - Year 1 (complete)
             cal.setTime(project2Start)
@@ -253,7 +319,7 @@ class BootstrapService {
             ).save(failOnError: true)
 
             // =========================================
-            // Projects for John (Asia)
+            // Project 3 - Thai Gospel of John (Asia, John)
             // =========================================
             cal.setTime(now)
             cal.add(Calendar.MONTH, -9)
@@ -262,9 +328,16 @@ class BootstrapService {
             Project project3 = new Project(
                 title: 'Thai Gospel of John Recording',
                 organization: org3,
-                fieldPartnerRep: john,
-                startDate: project3Start
+                geographicalRegion: asia,
+                startDate: project3Start,
+                scope: 'High-quality dramatic audio recording of the Gospel of John in Central Thai dialect.',
+                currency: 'THB',
+                mouExchangeRate: 35.50,
+                status: ProjectStatus.ACTIVE
             ).save(failOnError: true)
+            UserProject.create(john, project3, true)
+            project3.addToProjectSupportSpecialists(emily)
+            project3.save(failOnError: true)
 
             cal.setTime(project3Start)
             Date p3y1Start = cal.getTime()
@@ -326,7 +399,7 @@ class BootstrapService {
             ).save(failOnError: true)
 
             // =========================================
-            // Projects for Sarah (Americas)
+            // Project 4 - Quechua Psalms (Americas, Sarah)
             // =========================================
             cal.setTime(now)
             cal.add(Calendar.MONTH, -4)
@@ -335,9 +408,16 @@ class BootstrapService {
             Project project4 = new Project(
                 title: 'Quechua Psalms Translation',
                 organization: org4,
-                fieldPartnerRep: sarah,
-                startDate: project4Start
+                geographicalRegion: americas,
+                startDate: project4Start,
+                scope: 'Translation and audio recording of the book of Psalms in Cusco Quechua for indigenous communities in Peru.',
+                currency: 'PEN',
+                mouExchangeRate: 3.75,
+                status: ProjectStatus.ACTIVE
             ).save(failOnError: true)
+            UserProject.create(sarah, project4, true)
+            project4.addToProjectSupportSpecialists(pss)
+            project4.save(failOnError: true)
 
             cal.setTime(project4Start)
             Date p4y1Start = cal.getTime()
@@ -388,7 +468,9 @@ class BootstrapService {
                 dateSubmitted: new Date() - 15
             ).save(failOnError: true)
 
-            // Second project for Sarah
+            // =========================================
+            // Project 5 - Guarani Audio NT (Americas, Sarah)
+            // =========================================
             cal.setTime(now)
             cal.add(Calendar.MONTH, -14)
             Date project5Start = cal.getTime()
@@ -396,9 +478,16 @@ class BootstrapService {
             Project project5 = new Project(
                 title: 'Guarani Audio New Testament',
                 organization: org4,
-                fieldPartnerRep: sarah,
-                startDate: project5Start
+                geographicalRegion: americas,
+                startDate: project5Start,
+                scope: 'Complete audio New Testament in Paraguayan Guarani for distribution via mobile apps and SD cards.',
+                currency: 'PYG',
+                mouExchangeRate: 7250.00,
+                status: ProjectStatus.ACTIVE
             ).save(failOnError: true)
+            UserProject.create(sarah, project5, true)
+            project5.addToProjectSupportSpecialists(emily)
+            project5.save(failOnError: true)
 
             cal.setTime(project5Start)
             Date p5y1Start = cal.getTime()
@@ -458,8 +547,29 @@ class BootstrapService {
                 status: ExpenseStatus.PENDING
             ).save(failOnError: true)
 
-            println "Created 4 organizations"
-            println "Created 5 projects with project years"
+            // =========================================
+            // Project 6 - Archived project example
+            // =========================================
+            cal.setTime(now)
+            cal.add(Calendar.YEAR, -3)
+            Date project6Start = cal.getTime()
+
+            Project project6 = new Project(
+                title: 'Yoruba Gospel Recordings (Completed)',
+                organization: org1,
+                geographicalRegion: africa,
+                startDate: project6Start,
+                scope: 'Gospel recordings project completed in 2023.',
+                currency: 'NGN',
+                mouExchangeRate: 1200.00,
+                status: ProjectStatus.ARCHIVED
+            ).save(failOnError: true)
+            UserProject.create(fpr, project6, true)
+            project6.addToProjectSupportSpecialists(pss)
+            project6.save(failOnError: true)
+
+            println "Created 4 organizations with field partner reps"
+            println "Created 6 projects (5 active, 1 archived) with project years"
             println "Created sample expenses, prayer requests, and impact stories"
         }
     }

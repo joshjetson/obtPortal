@@ -13,22 +13,32 @@ class User implements Serializable {
 
     String username
     String password
+    String name
+    String contactNumber
+    String email
     boolean enabled = true
     boolean accountExpired
     boolean accountLocked
     boolean passwordExpired
 
-    static hasMany = [assignedProjects: Project]
-
-    static mappedBy = [assignedProjects: 'fieldPartnerRep']
-
     Set<Role> getAuthorities() {
         (UserRole.findAllByUser(this) as List<UserRole>)*.role as Set<Role>
+    }
+
+    /**
+     * Get projects assigned to this user (as Field Partner Rep)
+     * Uses explicit join table pattern like getAuthorities()
+     */
+    List<Project> getAssignedProjects() {
+        UserProject.getProjectsForUser(this)
     }
 
     static constraints = {
         password nullable: false, blank: false, password: true
         username nullable: false, blank: false, unique: true
+        name nullable: true, maxSize: 255
+        contactNumber nullable: true, maxSize: 50
+        email nullable: true, email: true, maxSize: 255
     }
 
     static mapping = {
